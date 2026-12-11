@@ -558,6 +558,7 @@ function SaturnLib:CreateWindow(config)
     CollapseBtn.Parent = TopBar
 
     local MinusBar = makeIconBar(CollapseBtn, UDim2.new(0, 12, 0, 2), 0)
+    local MinusBar = makeIconBar(CollapseBtn, UDim2.new(0, 9, 0, 2), 0)
 
     CollapseBtn.MouseEnter:Connect(function()
         tintIconBars({ MinusBar }, ICON_HOVER)
@@ -617,11 +618,13 @@ function SaturnLib:CreateWindow(config)
     IslandTitle.Name = "Title"
     IslandTitle.Position = UDim2.new(0, 43, 0, 0)
     IslandTitle.Size = UDim2.new(0, 60, 1, 0)
+    IslandTitle.Size = UDim2.new(1, -122, 1, 0)
     IslandTitle.BackgroundTransparency = 1
     applyFont(IslandTitle, "Bold")
     IslandTitle.Text = TitleText
     IslandTitle.TextColor3 = SaturnLib.Themes.Text
     IslandTitle.TextSize = 14
+    IslandTitle.TextSize = 16
     IslandTitle.TextXAlignment = Enum.TextXAlignment.Left
     IslandTitle.ZIndex = 51
     IslandTitle.Parent = Island
@@ -636,6 +639,7 @@ function SaturnLib:CreateWindow(config)
     IslandFps.Text = "60 FPS"
     IslandFps.TextColor3 = SaturnLib.Themes.TextDim
     IslandFps.TextSize = 13
+    IslandFps.TextSize = 14
     IslandFps.TextXAlignment = Enum.TextXAlignment.Right
     IslandFps.ZIndex = 51
     IslandFps.Parent = Island
@@ -728,6 +732,8 @@ function SaturnLib:CreateWindow(config)
         Island.Visible = true
         IslandTitle.TextTransparency = 0
         IslandFps.TextTransparency = 0
+        -- Reveal the island only after the window finishes collapsing.
+        Island.Visible = false
         Body.Visible = true
         fadeBody(1, 0.16)
         setBlur(0, 0.28)
