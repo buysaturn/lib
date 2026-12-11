@@ -1,66 +1,60 @@
 --[[
-    Saturn UI Library — Usage Example & Cheat Template
-    Loadable via raw URL or local file
+    Saturn UI Library — Demo / Test Script
+    Тут собраны все элементы библиотеки, чтобы удобно было тыкать и искать баги.
 --]]
 
--- Local load (for development/testing on executor):
--- local SaturnLib = loadstring(readfile("liba/saturn_library.lua"))()
+local LIBRARY_URL = "https://raw.githubusercontent.com/buysaturn/lib/main/saturn_library.lua"
+local source = game:HttpGet(LIBRARY_URL)
+local chunk, compileError = loadstring(source, "SaturnLibrary")
+assert(chunk, "Saturn library compile error: " .. tostring(compileError))
+local SaturnLib = chunk()
+assert(type(SaturnLib) == "table", "Saturn library must return a table")
 
--- Web load (production):
--- local SaturnLib = loadstring(game:HttpGet("https://raw.githubusercontent.com/buysaturn/saturn.github.io/main/liba/saturn_library.lua"))()
-
-local SaturnLib = loadstring(readfile and readfile("liba/saturn_library.lua") or game:HttpGet("https://raw.githubusercontent.com/buysaturn/saturn.github.io/main/liba/saturn_library.lua"))()
-
--- 1. Create Main Window
 local Window = SaturnLib:CreateWindow({
     Title = "Saturn",
-    SubTitle = "Roblox Edition v1.0",
-    SizeX = 640,
-    SizeY = 430,
-    ToggleKey = Enum.KeyCode.Insert, -- Key to show/hide menu
-    BadgeText = "Active • 24h Free Key"
+    SubTitle = "v1.0 • test build",
+    SizeX = 680,
+    SizeY = 460,
+    ToggleKey = Enum.KeyCode.Insert,
+    BadgeText = "Active Session"
 })
 
--- 2. Create Tabs (matching layout sketch)
+-- ====================================================================
+-- TAB 1: MAIN
+-- ====================================================================
 local MainTab = Window:CreateTab({ Name = "Main" })
-local VisualsTab = Window:CreateTab({ Name = "Visuals" })
-local FreeTab = Window:CreateTab({ Name = "Free" })
-local ConfigTab = Window:CreateTab({ Name = "Config" })
 
--- ====================================================================
--- TAB 1: MAIN (Aimbot & Combat)
--- ====================================================================
-local AimSection = MainTab:CreateSection("Aimbot Settings")
+local AimSec = MainTab:CreateSection("Aimbot")
 
-AimSection:CreateToggle({
+AimSec:CreateToggle({
     Name = "Enable Aimbot",
     Default = false,
-    Flag = "Aimbot_Enabled",
+    Flag = "Aimbot",
     Callback = function(state)
-        print("[Saturn] Aimbot state:", state)
+        print("Aimbot:", state)
     end
 })
 
-AimSection:CreateKeybind({
+AimSec:CreateKeybind({
     Name = "Aim Key",
     Default = Enum.KeyCode.E,
     Flag = "Aimbot_Key",
     Callback = function(key)
-        print("[Saturn] Aim Key set to:", key.Name)
+        print("Aim key:", key.Name)
     end
 })
 
-AimSection:CreateDropdown({
-    Name = "Target Hitbox",
-    Options = { "Head", "UpperTorso", "HumanoidRootPart" },
+AimSec:CreateDropdown({
+    Name = "Target Part",
+    Options = { "Head", "UpperTorso", "LowerTorso", "HumanoidRootPart" },
     Default = "Head",
-    Flag = "Aimbot_Hitbox",
-    Callback = function(selected)
-        print("[Saturn] Target hitbox:", selected)
+    Flag = "Aimbot_Target",
+    Callback = function(opt)
+        print("Target part:", opt)
     end
 })
 
-AimSection:CreateSlider({
+AimSec:CreateSlider({
     Name = "Smoothness",
     Min = 1,
     Max = 20,
@@ -68,97 +62,176 @@ AimSection:CreateSlider({
     Decimals = 1,
     Suffix = "x",
     Flag = "Aimbot_Smooth",
-    Callback = function(val)
-        -- adjust smooth factor
-    end
+    Callback = function(val) end
 })
 
-AimSection:CreateSlider({
+AimSec:CreateSlider({
     Name = "FOV Radius",
     Min = 20,
     Max = 360,
     Default = 90,
-    Suffix = "px",
+    Suffix = " px",
     Flag = "Aimbot_FOV",
-    Callback = function(val)
-        -- adjust FOV circle
+    Callback = function(val) end
+})
+
+AimSec:CreateToggle({
+    Name = "Wall Check",
+    Default = true,
+    Flag = "Aimbot_WallCheck",
+    Callback = function(state)
+        print("Wall check:", state)
     end
 })
 
-local TriggerSection = MainTab:CreateSection("Triggerbot")
-TriggerSection:CreateToggle({
-    Name = "Auto Fire on Crosshair",
+AimSec:CreateColorPicker({
+    Name = "FOV Circle Color",
+    Default = Color3.fromRGB(255, 255, 255),
+    Flag = "Aimbot_FOVColor",
+    Callback = function(color)
+        print("FOV color:", color)
+    end
+})
+
+local TriggerSec = MainTab:CreateSection("Triggerbot")
+
+TriggerSec:CreateToggle({
+    Name = "Enable Triggerbot",
     Default = false,
     Flag = "Trigger_Enabled",
     Callback = function(state)
-        print("[Saturn] Triggerbot:", state)
+        print("Triggerbot:", state)
     end
 })
 
--- ====================================================================
--- TAB 2: VISUALS (ESP & Chams)
--- ====================================================================
-local EspSection = VisualsTab:CreateSection("Player ESP")
+TriggerSec:CreateSlider({
+    Name = "Delay",
+    Min = 0,
+    Max = 500,
+    Default = 40,
+    Suffix = " ms",
+    Flag = "Trigger_Delay",
+    Callback = function(val) end
+})
 
-EspSection:CreateToggle({
+-- ====================================================================
+-- TAB 2: VISUALS
+-- ====================================================================
+local VisualsTab = Window:CreateTab({ Name = "Visuals" })
+local EspSec = VisualsTab:CreateSection("Player ESP")
+
+EspSec:CreateToggle({
     Name = "Box ESP",
     Default = true,
     Flag = "ESP_Box",
     Callback = function(state)
-        print("[Saturn] Box ESP:", state)
+        print("Box ESP:", state)
     end
 })
 
-EspSection:CreateToggle({
+EspSec:CreateToggle({
     Name = "Name & Distance",
     Default = true,
     Flag = "ESP_Names",
     Callback = function(state)
-        print("[Saturn] Name ESP:", state)
+        print("Names:", state)
     end
 })
 
-EspSection:CreateColorPicker({
-    Name = "ESP Box Color",
-    Default = Color3.fromRGB(255, 255, 255),
-    Flag = "ESP_Color",
-    Callback = function(color)
-        print("[Saturn] ESP Color changed:", color)
+EspSec:CreateToggle({
+    Name = "Tracers",
+    Default = false,
+    Flag = "ESP_Tracers",
+    Callback = function(state)
+        print("Tracers:", state)
     end
 })
 
-EspSection:CreateSlider({
-    Name = "Max Render Distance",
+EspSec:CreateSlider({
+    Name = "Max Distance",
     Min = 100,
     Max = 2500,
     Default = 1000,
-    Suffix = "m",
+    Suffix = " m",
     Flag = "ESP_Distance",
+    Callback = function(val) end
+})
+
+EspSec:CreateDropdown({
+    Name = "Box Style",
+    Options = { "Full", "Corners", "Outline", "Dot" },
+    Default = "Corners",
+    Flag = "ESP_Style",
+    Callback = function(opt)
+        print("Box style:", opt)
+    end
+})
+
+EspSec:CreateColorPicker({
+    Name = "Box Color",
+    Default = Color3.fromRGB(255, 255, 255),
+    Flag = "ESP_Color",
+    Callback = function(color)
+        print("ESP color:", color)
+    end
+})
+
+EspSec:CreateButton({
+    Name = "Refresh ESP",
+    Callback = function()
+        SaturnLib:Notify({
+            Title = "Visuals",
+            Content = "ESP refreshed.",
+            Duration = 2
+        })
+    end
+})
+
+local WorldSec = VisualsTab:CreateSection("World")
+
+WorldSec:CreateToggle({
+    Name = "Fullbright",
+    Default = false,
+    Flag = "World_Fullbright",
+    Callback = function(state)
+        print("Fullbright:", state)
+    end
+})
+
+WorldSec:CreateSlider({
+    Name = "Field of View",
+    Min = 50,
+    Max = 120,
+    Default = 70,
+    Flag = "World_FOV",
     Callback = function(val)
-        -- set ESP distance
+        workspace.CurrentCamera.FieldOfView = val
     end
 })
 
 -- ====================================================================
--- TAB 3: FREE (Player Modifications)
+-- TAB 3: PLAYER
 -- ====================================================================
-local PlayerSection = FreeTab:CreateSection("Movement Modifications")
+local PlayerTab = Window:CreateTab({ Name = "Player" })
+local MoveSec = PlayerTab:CreateSection("Movement")
 
-PlayerSection:CreateSlider({
+MoveSec:CreateSlider({
     Name = "WalkSpeed",
     Min = 16,
-    Max = 120,
+    Max = 200,
     Default = 16,
     Suffix = " spd",
     Flag = "Player_Speed",
     Callback = function(val)
         local char = game.Players.LocalPlayer.Character
         local hum = char and char:FindFirstChildOfClass("Humanoid")
-        if hum then hum.WalkSpeed = val end
+        if hum then
+            hum.WalkSpeed = val
+        end
     end
 })
 
-PlayerSection:CreateSlider({
+MoveSec:CreateSlider({
     Name = "JumpPower",
     Min = 50,
     Max = 250,
@@ -168,50 +241,159 @@ PlayerSection:CreateSlider({
     Callback = function(val)
         local char = game.Players.LocalPlayer.Character
         local hum = char and char:FindFirstChildOfClass("Humanoid")
-        if hum then hum.JumpPower = val end
+        if hum then
+            hum.JumpPower = val
+        end
     end
 })
 
-PlayerSection:CreateToggle({
+MoveSec:CreateToggle({
     Name = "Infinite Jump",
     Default = false,
     Flag = "Player_InfJump",
     Callback = function(state)
-        print("[Saturn] Infinite Jump:", state)
+        print("Infinite jump:", state)
     end
 })
 
-PlayerSection:CreateButton({
+MoveSec:CreateToggle({
+    Name = "Fly (visual only)",
+    Default = false,
+    Flag = "Player_Fly",
+    Callback = function(state)
+        print("Fly:", state)
+    end
+})
+
+local CharSec = PlayerTab:CreateSection("Character")
+
+CharSec:CreateButton({
     Name = "Reset Character",
     Callback = function()
         local char = game.Players.LocalPlayer.Character
         local hum = char and char:FindFirstChildOfClass("Humanoid")
-        if hum then hum.Health = 0 end
+        if hum then
+            hum.Health = 0
+        end
     end
 })
 
--- ====================================================================
--- TAB 4: CONFIG (Management)
--- ====================================================================
-local SettingsSection = ConfigTab:CreateSection("Interface & Script")
-
-SettingsSection:CreateButton({
-    Name = "Unload Saturn Menu",
+CharSec:CreateButton({
+    Name = "Rejoin Server",
     Callback = function()
-        if game.CoreGui:FindFirstChild("SaturnLibGui") then
-            game.CoreGui.SaturnLibGui:Destroy()
-        end
         SaturnLib:Notify({
-            Title = "Saturn",
-            Content = "Interface unloaded cleanly.",
+            Title = "Player",
+            Content = "Rejoin requested.",
             Duration = 2
         })
     end
 })
 
--- Welcome Notification
+-- ====================================================================
+-- TAB 4: MISC
+-- ====================================================================
+local MiscTab = Window:CreateTab({ Name = "Misc" })
+local ToolSec = MiscTab:CreateSection("Utilities")
+
+ToolSec:CreateButton({
+    Name = "Send Test Notification",
+    Callback = function()
+        SaturnLib:Notify({
+            Title = "Saturn",
+            Content = "Тестовое уведомление.",
+            Duration = 3
+        })
+    end
+})
+
+ToolSec:CreateButton({
+    Name = "Print All Flags",
+    Callback = function()
+        for flag, value in pairs(SaturnLib.Flags) do
+            print(flag, "=", value)
+        end
+    end
+})
+
+ToolSec:CreateTextBox({
+    Name = "Webhook URL",
+    Placeholder = "https://discord.com/api/webhooks/...",
+    Flag = "Misc_Webhook",
+    Callback = function(text)
+        print("Webhook:", text)
+    end
+})
+
+ToolSec:CreateKeybind({
+    Name = "Panic Key",
+    Default = Enum.KeyCode.Delete,
+    Flag = "Misc_Panic",
+    Callback = function(key)
+        print("Panic key:", key.Name)
+    end
+})
+
+local ExtraSec = MiscTab:CreateSection("Extra Toggles")
+
+for i = 1, 4 do
+    ExtraSec:CreateToggle({
+        Name = "Test Toggle " .. i,
+        Default = (i % 2 == 0),
+        Flag = "Misc_Test" .. i,
+        Callback = function(state)
+            print("Test toggle " .. i .. ":", state)
+        end
+    })
+end
+
+-- ====================================================================
+-- TAB 5: CONFIG
+-- ====================================================================
+local ConfigTab = Window:CreateTab({ Name = "Config" })
+local CfgSec = ConfigTab:CreateSection("Configuration")
+
+CfgSec:CreateTextBox({
+    Name = "Config Name",
+    Default = "default",
+    Placeholder = "config name",
+    Flag = "Config_Name",
+    Callback = function(text)
+        print("Config name:", text)
+    end
+})
+
+CfgSec:CreateButton({
+    Name = "Save Config",
+    Callback = function()
+        SaturnLib:Notify({
+            Title = "Config",
+            Content = "Saved \"" .. tostring(SaturnLib.Flags["Config_Name"] or "default") .. "\".",
+            Duration = 2
+        })
+    end
+})
+
+CfgSec:CreateButton({
+    Name = "Load Config",
+    Callback = function()
+        SaturnLib:Notify({
+            Title = "Config",
+            Content = "Loaded \"" .. tostring(SaturnLib.Flags["Config_Name"] or "default") .. "\".",
+            Duration = 2
+        })
+    end
+})
+
+CfgSec:CreateButton({
+    Name = "Unload Menu",
+    Callback = function()
+        Window:Destroy()
+    end
+})
+
+-- Welcome notification
 SaturnLib:Notify({
     Title = "Saturn",
-    Content = "Menu initialized. Press [INSERT] to toggle.",
-    Duration = 3.5
+    Content = "Menu loaded successfully.",
+    Duration = 3
 })
