@@ -60,7 +60,12 @@ end
 
 -- Typography: same font family as the loader (BuilderSans, Gotham fallback)
 local function applyFont(obj, weight)
-    obj.Font = getFont(weight)
+    -- Keep one family, using semibold accents instead of heavy bold text.
+    obj.Font = getFont("Medium")
+    if weight == "Bold" then
+        local face = Font.fromEnum(getFont("Medium"))
+        obj.FontFace = Font.new(face.Family, Enum.FontWeight.SemiBold, Enum.FontStyle.Normal)
+    end
 end
 
 -- Safe GUI container
@@ -366,7 +371,7 @@ function SaturnLib:CreateWindow(config)
     applyFont(Title, "Bold")
     Title.Text = TitleText
     Title.TextColor3 = SaturnLib.Themes.Text
-    Title.TextSize = 18
+    Title.TextSize = 16
     Title.TextXAlignment = Enum.TextXAlignment.Left
     Title.Parent = Brand
 
@@ -378,7 +383,7 @@ function SaturnLib:CreateWindow(config)
     applyFont(SubTitle, "Medium")
     SubTitle.Text = SubTitleText
     SubTitle.TextColor3 = SaturnLib.Themes.TextDim
-    SubTitle.TextSize = 11
+    SubTitle.TextSize = 13
     SubTitle.TextXAlignment = Enum.TextXAlignment.Left
     SubTitle.Parent = Brand
 
@@ -461,7 +466,7 @@ function SaturnLib:CreateWindow(config)
     applyFont(BadgeText, "Medium")
     BadgeText.Text = config.BadgeText or "Active Session"
     BadgeText.TextColor3 = SaturnLib.Themes.TextDim
-    BadgeText.TextSize = 12
+    BadgeText.TextSize = 13
     BadgeText.TextXAlignment = Enum.TextXAlignment.Left
     BadgeText.Parent = BottomBadge
 
@@ -616,7 +621,7 @@ function SaturnLib:CreateWindow(config)
     applyFont(IslandTitle, "Bold")
     IslandTitle.Text = TitleText
     IslandTitle.TextColor3 = SaturnLib.Themes.Text
-    IslandTitle.TextSize = 16
+    IslandTitle.TextSize = 14
     IslandTitle.TextXAlignment = Enum.TextXAlignment.Left
     IslandTitle.ZIndex = 51
     IslandTitle.Parent = Island
@@ -719,7 +724,10 @@ function SaturnLib:CreateWindow(config)
         SaturnLib.IsOpen = false
         RestorePosition = Main.Position
 
-        Island.Visible = false
+        -- Show the island contents immediately while the main window collapses.
+        Island.Visible = true
+        IslandTitle.TextTransparency = 0
+        IslandFps.TextTransparency = 0
         Body.Visible = true
         fadeBody(1, 0.16)
         setBlur(0, 0.28)
